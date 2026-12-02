@@ -129,7 +129,7 @@
       else if (key === 'tvl') { av = a.tvl_usd; bv = b.tvl_usd; }
       else if (key === 'growth') { av = a.change_7d === null ? -Infinity : a.change_7d; bv = b.change_7d === null ? -Infinity : b.change_7d; }
       else if (key === 'age') { av = a.age_days === null ? Infinity : a.age_days; bv = b.age_days === null ? Infinity : b.age_days; }
-      else if (key === 'multiple') { av = a.category_multiple; bv = b.category_multiple; }
+      else if (key === 'multiple') { av = a.implied_value_usd / a.tvl_usd; bv = b.implied_value_usd / b.tvl_usd; }
       else if (key === 'implied') { av = a.implied_value_usd; bv = b.implied_value_usd; }
       else { av = a.rank; bv = b.rank; }
       if (av < bv) return -dir;
@@ -413,13 +413,13 @@
           el('span', { class: 'bar', 'aria-hidden': 'true' }, el('i', { style: 'width:' + Math.max(2, Math.round((r.implied_value_usd / maxImplied) * 100)) + '%' })),
           el('b', { text: fmtUsd(r.implied_value_usd) })
         )),
-        el('td', { class: 'multiple-cell', text: fmtMult(r.category_multiple) }),
+        el('td', { class: 'multiple-cell', text: fmtMult(r.implied_value_usd / r.tvl_usd) }),
         el('td', null, el('button', { class: 'view', type: 'button', 'aria-label': 'Open ' + r.name, text: '↗', onclick: function (e) { e.stopPropagation(); openDetail(r.slug); } }))
       );
       tbody.appendChild(tr);
     });
     var table = el('table', null,
-      el('caption', null, 'Implied value is a model, not a promise. Rank 1 is the highest implied value; the watchlist floor is covered in full.'),
+      el('caption', null, 'Implied value is a model, not a promise. Rank 1 is the highest implied value; the watchlist floor is covered in full. The × TVL column is implied value divided by TVL.'),
       el('thead', null, el('tr', null,
         sortHeader('rank', 'Rank'),
         sortHeader('name', 'Protocol'),
